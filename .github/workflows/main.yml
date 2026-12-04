@@ -22,8 +22,17 @@ jobs:
           if [ -f "smart-paper-studio (2)/settings.gradle.kts" ]; then
             cd "smart-paper-studio (2)"
           fi
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+          if [ ! -f .env.example ]; then
+            [ -f ../.env.example ] && cp ../.env.example .env.example || touch .env.example
+          fi
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+            elif [ -f ../debug.keystore.base64 ]; then
+              base64 -d ../debug.keystore.base64 > debug.keystore
+            else
+              keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
           gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
